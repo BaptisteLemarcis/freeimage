@@ -337,6 +337,13 @@ if(BUILD_WEBP)
     list(APPEND FreeImage_SOURCES ${FreeImage_WEBP_SRCS})
     include_directories(Source/LibWebP)
     add_definitions(-DINCLUDE_LIB_WEBP)
+
+if(MSVC)
+    # This is mandatory to build with clang-cl
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} /arch:AVX2")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /arch:AVX2")
+endif()
+
 endif()
 
 if(BUILD_LIBRAWLITE)
@@ -608,6 +615,8 @@ endif()
 # Enable Multi-core compilation in MSVC
 if (MSVC)
     target_compile_options(${PROJECT_NAME} PRIVATE /MP)
+    # This enable exceptions so it works with clang-cl
+    target_compile_options(${PROJECT_NAME} PRIVATE /EHsc)
 endif()
 if (WIN32)
     # Add ws2_32.lib for Windows builds
